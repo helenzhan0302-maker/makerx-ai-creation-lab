@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>2027 新年心愿树 · 六年级盲盒版</title>
+    <meta name="description" content="东方星穹 3D 新年心愿树：随机掉落礼盒拆 24 款六年级专属盲盒、3D 烟花、挂心愿牌与隔空手势。">
+    <meta name="theme-color" content="#060918">
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="2027 新年心愿树 · 六年级盲盒版">
+    <meta property="og:description" content="点掉落礼盒拆 2027 新年盲盒！抽中隐藏锦鲤还放全场金色烟花。">
+    <meta property="og:image" content="https://makerx.skftai.top/newyear/assets/og-newyear.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "../../xmas/tree/vendor/three/three.module.js",
+            "three/addons/": "../../xmas/tree/vendor/three/addons/",
+            "@mediapipe/tasks-vision": "../../xmas/tree/vendor/mediapipe/vision_bundle.js"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Lighting 2027 Wish Tree</div>
+    </div>
+
+    <div id="canvas-container"></div>
+    <div id="vignette"></div>
+
+    <div id="ui-layer">
+        <!-- 顶部中央：星穹跨年大标题 -->
+        <header class="title-banner">
+            <svg class="flourish" viewBox="0 0 72 14" aria-hidden="true">
+                <line x1="2" y1="7" x2="54" y2="7" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+                <path d="M62 1 L64 5.5 L68.5 7 L64 8.5 L62 13 L60 8.5 L55.5 7 L60 5.5 Z" fill="currentColor"/>
+            </svg>
+            <h1>Happy New Year · 2027</h1>
+            <svg class="flourish right" viewBox="0 0 72 14" aria-hidden="true">
+                <line x1="2" y1="7" x2="54" y2="7" stroke="currentColor" stroke-width="0.9" opacity="0.55"/>
+                <path d="M62 1 L64 5.5 L68.5 7 L64 8.5 L62 13 L60 8.5 L55.5 7 L60 5.5 Z" fill="currentColor"/>
+            </svg>
+        </header>
+
+        <!-- 左上角：6 款新年心愿树抽屉 -->
+        <div class="switcher-wrap">
+            <button class="glass-pill" id="style-trigger" type="button" aria-expanded="false" aria-controls="style-drawer" title="切换新年心愿树主题">
+                <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M12 2L4.5 6.5L12 11L19.5 6.5L12 2Z"/>
+                    <path d="M4.5 12L12 16.5L19.5 12"/>
+                    <path d="M4.5 17.5L12 22L19.5 17.5"/>
+                </svg>
+                <span id="style-name">星穹朱砂</span>
+                <svg class="pill-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 6L8 10L12 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <div class="style-drawer" id="style-drawer" role="region" aria-label="六款新年心愿树主题" hidden>
+                <div class="style-grid" id="style-grid"></div>
+                <div class="drawer-hint">点击切换风格 · 键盘 ← / → 翻页</div>
+            </div>
+        </div>
+
+        <!-- 盲盒收集图鉴入口胶囊（桌面右上工具旁，手机端居中在标题下方） -->
+        <button class="glass-pill album-pill" id="album-btn" type="button" title="查看已集齐的 24 款盲盒图鉴">
+            <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="8" width="18" height="4" rx="1"/>
+                <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/>
+                <path d="M12 8c-1.5-2.5-4.5-2.5-4.5-.5S10.5 8 12 8Zm0 0c1.5-2.5 4.5-2.5 4.5-.5S13.5 8 12 8Z"/>
+            </svg>
+            <span>图鉴</span>
+            <strong class="album-count">0/24</strong>
+        </button>
+
+        <!-- 右上角功能钮（移动端精简保留 4 枚 ≥44px） -->
+        <div class="top-tools">
+            <label class="icon-btn" data-tip="挂照片" title="换上你们自己的本地照片">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="3"/>
+                    <circle cx="9" cy="10.5" r="1.5"/>
+                    <path d="M21 15l-4.5-4.5L9 18" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <input type="file" id="file-input" multiple accept="image/*">
+            </label>
+
+            <button class="icon-btn" id="gesture-btn" type="button" data-tip="手势" aria-label="开启手势控制" title="开启摄像头隔空手势">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M12 3v8M8.5 5.5v6.5M15.5 5.5v6.5M5 10.5v3.5a7 7 0 0 0 14 0V9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <button class="icon-btn" id="music-btn" type="button" data-tip="开启音乐" aria-label="开启新年音乐" title="开启新年音乐" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M9 18V6l10-2v12" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="6.5" cy="18" r="2.5"/>
+                    <circle cx="16.5" cy="16" r="2.5"/>
+                </svg>
+            </button>
+
+            <button class="icon-btn" id="save-btn" type="button" data-tip="存壁纸" aria-label="保存心愿树壁纸" title="保存当前心愿树壁纸">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <button class="icon-btn desktop-only" id="fullscreen-btn" type="button" data-tip="全屏" aria-label="切换全屏" title="进入或退出全屏" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <button class="icon-btn desktop-only" id="help-btn" type="button" data-tip="玩法" aria-label="玩法说明" title="查看玩法说明">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M9.6 9.5a2.4 2.4 0 0 1 4.6.9c0 1.5-2.2 1.9-2.2 3.4" stroke-linecap="round"/>
+                    <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 左右切换圆钮 -->
+        <button class="side-arrow left" id="prev-theme" type="button" aria-label="上一款主题" title="上一款 (←)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <button class="side-arrow right" id="next-theme" type="button" aria-label="下一款主题" title="下一款 (→)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+
+        <!-- 轻引导提示条（首次拆完盲盒后自动隐去） -->
+        <div class="gift-cue" id="gift-cue">点地面掉落礼盒拆 2027 盲盒 ✨</div>
+
+        <!-- 底部悬浮控制台 -->
+        <nav class="fx-dock" id="fx-dock" aria-label="心愿树特效与掉盲盒控制">
+            <button class="dock-btn is-active" id="spin-btn" type="button" aria-pressed="true" title="开关自动旋转">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>旋转</span>
+            </button>
+            <button class="dock-btn" id="lights-btn" type="button" title="切换当前主题的 4 档光影">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.1 1.4 1.2 2.4h5.2c.1-1 .5-1.8 1.2-2.4A6 6 0 0 0 12 3Z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>灯光</span>
+            </button>
+            <button class="dock-btn is-active" id="snow-btn" type="button" aria-pressed="true" title="开关星雪飘落">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18" stroke-linecap="round"/>
+                </svg>
+                <span>星雪</span>
+            </button>
+            <button class="dock-btn is-active" id="photos-btn" type="button" aria-pressed="true" title="隐藏或显示心愿牌">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    <path d="M4 15l4.5-4.5L14 16l2.5-2.5L20 17" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>心愿牌</span>
+            </button>
+            <button class="dock-btn" id="scatter-btn" type="button" aria-pressed="false" title="聚成树或散成星穹星云">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z" stroke-linejoin="round"/>
+                    <circle cx="18.5" cy="17.5" r="1.5"/>
+                    <circle cx="5.5" cy="16.5" r="1.2"/>
+                </svg>
+                <span>星云</span>
+            </button>
+            <button class="dock-btn surprise" id="surprise-btn" type="button" title="放 3D 烟花 + 立刻掉落 1 个新盲盒">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <rect x="3" y="8" width="18" height="4" rx="1"/>
+                    <path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/>
+                    <path d="M12 8c-1.5-2.5-4.5-2.5-4.5-.5S10.5 8 12 8Zm0 0c1.5-2.5 4.5-2.5 4.5-.5S13.5 8 12 8Z"/>
+                </svg>
+                <span>掉盲盒</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+
+    <button id="personal" type="button" title="点击写一句属于你的 2027 心愿" hidden>
+        <span class="personal-message" id="personal-message"></span>
+        <span class="personal-edit" aria-hidden="true">✎</span>
+    </button>
+
+    <div id="focus-hint">点心愿牌翻到背面 · 点空白返回</div>
+
+    <!-- 盲盒开箱 3D 翻转弹窗 -->
+    <div id="blindbox-modal" class="modal-backdrop" hidden>
+        <div class="bb-dialog" role="dialog" aria-modal="true" aria-labelledby="bb-title">
+            <button class="bb-close" id="bb-close" type="button" aria-label="关闭盲盒窗口">✕</button>
+            <div class="bb-stage">
+                <div class="bb-flip" id="bb-flip">
+                    <div class="bb-face bb-back">
+                        <div class="bb-back-crest">✦ 2027 ✦</div>
+                        <p>东方星穹 · 开箱中</p>
+                    </div>
+                    <div class="bb-face bb-front" id="bb-card-front">
+                        <div class="bb-top-row">
+                            <span class="bb-rarity" id="bb-rarity">R · 幸运签</span>
+                            <span class="bb-new" id="bb-new-badge" hidden>NEW!</span>
+                        </div>
+                        <span class="bb-category" id="bb-category">幸运签</span>
+                        <h3 id="bb-title">灵感开挂卡</h3>
+                        <p class="bb-desc" id="bb-desc"></p>
+                        <div class="bb-tip" id="bb-tip"></div>
+                        <div class="bb-progress" id="bb-progress">图鉴进度 1 / 24</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bb-actions">
+                <button class="wish-btn ghost" id="bb-save-btn" type="button">保存盲盒卡</button>
+                <button class="wish-btn ghost" id="bb-wish-btn" type="button">挂到树底心愿</button>
+                <button class="wish-btn primary" id="bb-more-btn" type="button">继续拆礼盒</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 24 格盲盒收集图鉴弹窗 -->
+    <div id="album-modal" class="modal-backdrop" hidden>
+        <div class="album-dialog" role="dialog" aria-modal="true" aria-labelledby="album-title">
+            <div class="album-header">
+                <div>
+                    <h3 id="album-title">2027 新年盲盒图鉴</h3>
+                    <p class="album-summary" id="album-summary">已解锁 0 / 24 款</p>
+                </div>
+                <button class="bb-close static" id="album-close" type="button" aria-label="关闭图鉴">✕</button>
+            </div>
+            <div class="album-grid" id="album-grid"></div>
+        </div>
+    </div>
+
+    <!-- 自定义心愿极简弹框 -->
+    <div id="wish-modal" class="modal-backdrop" hidden>
+        <form class="wish-card" id="wish-form">
+            <h3>写一句 2027 新年心愿</h3>
+            <input type="text" id="wish-input" maxlength="32" placeholder="比如：2027 做全班最酷的新发明" autocomplete="off">
+            <div class="wish-actions">
+                <button class="wish-btn ghost" id="wish-cancel" type="button">取消</button>
+                <button class="wish-btn primary" type="submit">挂上树底</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 首次玩法引导 -->
+    <div id="onboarding" hidden>
+        <div class="onboarding-card">
+            <h2>2027 新年心愿树 · 六年级盲盒版</h2>
+            <ul class="gesture-list">
+                <li>
+                    <span class="gesture-emoji">🎁</span>
+                    <strong>点掉落礼盒 · 拆 24 款盲盒</strong>
+                    <span>每隔几秒树冠掉落盲盒（15% 概率出星光金盒），点中即开：含幸运签、亲子特权券、30 秒挑战和 UR 锦鲤烟花王！</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🎆</span>
+                    <strong>6 款跨年 3D 树 · 点夜空放烟花</strong>
+                    <span>默认「星穹朱砂」随时放 3D 烟花，点「掉盲盒」马上掉礼盒，左上角可切换极光/雪夜等 6 套幻境</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">📸</span>
+                    <strong>挂心愿牌/照片 · 图鉴存卡晒图</strong>
+                    <span>右上角「图鉴」可回看并保存高清盲盒卡，传照片只在本地显示不上传，还能开摄像头隔空手势控制</span>
+                </li>
+            </ul>
+            <p class="onboarding-note">
+                单指拖拽旋转、双指缩放；键盘按 <kbd>←</kbd>/<kbd>→</kbd> 切主题、<kbd>T</kbd>/<kbd>S</kbd> 切星云、<kbd>H</kbd> 隐藏按钮。
+            </p>
+            <button class="wish-btn primary onboarding-start" id="onboarding-close" type="button">开始点亮 2027</button>
+        </div>
+    </div>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+        <div id="status-info">Initializing…</div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
